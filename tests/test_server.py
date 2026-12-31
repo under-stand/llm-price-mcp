@@ -18,7 +18,9 @@ FAKE = {"data": [
 def test_tools_registered():
     tools = asyncio.run(server.mcp.list_tools())
     assert {t.name for t in tools} == {
-        "list_models", "compare_cost", "cheapest", "gpu_rental_prices", "estimate_self_host"}
+        "list_models", "compare_cost", "cheapest", "gpu_rental_prices", "estimate_self_host",
+        "plan_kv_self_host",
+    }
 
 
 def test_estimate_self_host_with_comparison(monkeypatch):

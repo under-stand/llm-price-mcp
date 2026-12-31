@@ -1,6 +1,6 @@
 [project]
 name = "llm-price-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server that lets AI agents compare LLM API prices (OpenRouter), GPU rental prices and self-hosting cost."
 readme = "README.md"
 license = { text = "MIT" }

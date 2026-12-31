@@ -9,7 +9,7 @@
 - LLM prices come from OpenRouter's public models endpoint (no API key), cached for 1 hour.
 - GPU rental prices come from a price-tracker `gpu_prices.csv` (RunPod / Lambda / Vast.ai / AutoDL …), each row with its source URL and fetch date; without local data a bundled, clearly dated snapshot (2026-11-02; AutoDL rows are manual values dated 2026-10-28) is used.
 
-当前版本 / Version: **0.2.0** — 见 / see [CHANGELOG.md](CHANGELOG.md).
+当前版本 / Version: **0.3.0** — 见 / see [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -24,6 +24,7 @@
 | `cheapest` | `min_context`（可选）、`keyword`（可选）、`limit`（默认 10）、`include_free`（默认 false） | 按「100 万输入 + 100 万输出 token」的成本给出最便宜的模型 |
 | `gpu_rental_prices` | `gpu`（可选，如 `H100`、`a100 sxm`、`4090`，多个词需全部匹配，忽略大小写/空格/连字符）、`provider`（可选，如 `runpod`、`lambda`、`vast`、`autodl`） | 每卡每小时租赁价格，按美元价从低到高；含原币种价格、`usd_per_hour`（人民币按同文件汇率折算）、来源 URL、抓取日期、数据文件路径；无匹配时返回明确提示，不编造数据 |
 | `estimate_self_host` | `tokens_per_second`、`gpu_hourly_usd`、`utilization`（默认 1.0）、`compare_models`（可选，模型 id 列表） | 自建推理每百万 token 成本，并可与指定 API 模型的输入/输出单价对比 |
+| `plan_kv_self_host` | `gpu`、`model_params_b`、`num_layers`、`context_length`、`num_gpus`、`weight_dtype`、`kv_format`、`compare_models`… | 按显存容量与带宽 Roofline 估算不同 KV 量化方案（`gqa8_bf16` / `gqa8_fp8` / `gqa8_int4` / `absorbed_mla_int4_fp8` `354 B/tok/layer` / `hybrid_3to1_gdn_mla_int4_fp8`）的最大并发会话数、吞吐与每百万 token 自建成本（支持自动引用 CSV 最低租金） |
 
 说明：OpenRouter 中价格为“可变”（如 `openrouter/auto` 路由）的模型会被跳过；免费模型（通常有限流）默认不参与 `cheapest` 排序。
 
@@ -134,6 +135,7 @@ uv pip install -e '.[dev]'
 | `cheapest` | `min_context` (optional), `keyword` (optional), `limit` (default 10), `include_free` (default false) | Cheapest models ranked by the cost of 1M input + 1M output tokens |
 | `gpu_rental_prices` | `gpu` (optional, e.g. `H100`, `a100 sxm`, `4090`; all terms must match, case/space/dash-insensitive), `provider` (optional, e.g. `runpod`, `lambda`, `vast`, `autodl`) | Per-GPU-hour rental prices, cheapest (USD) first, with original currency, `usd_per_hour` (CNY converted with the FX row in the same file), source URL, fetch date and data file; an explicit message when nothing matches — no invented data |
 | `estimate_self_host` | `tokens_per_second`, `gpu_hourly_usd`, `utilization` (default 1.0), `compare_models` (optional list of model ids) | Self-hosting cost per 1M tokens, optionally compared with API input/output prices |
+| `plan_kv_self_host` | `gpu`, `model_params_b`, `num_layers`, `context_length`, `num_gpus`, `weight_dtype`, `kv_format`, `compare_models`… | VRAM KV-pool capacity, max concurrent sessions, memory-bandwidth decode roofline TPS, and USD/1M cost across `gqa8_bf16`, `gqa8_fp8`, `gqa8_int4`, `absorbed_mla_int4_fp8` (`354 B/tok/layer`), and `hybrid_3to1_gdn_mla_int4_fp8` (auto-reads cheapest matching GPU rental rate when `gpu_hourly_usd` is omitted) |
 
 Models with variable pricing (e.g. the `openrouter/auto` router) are skipped. Free models (usually rate-limited) are excluded from `cheapest` unless `include_free=true`.
 
